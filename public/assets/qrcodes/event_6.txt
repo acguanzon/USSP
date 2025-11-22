@@ -1,0 +1,1 @@
+{"event_id":"6","type":"event_attendance"}

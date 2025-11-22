@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="/USSP/public/">
+    <title>CSS Test - USSP Portal</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        .test-status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 20px;
+            background: white;
+            border: 2px solid #333;
+            border-radius: 10px;
+            z-index: 9999;
+            font-family: monospace;
+            max-width: 400px;
+        }
+        .test-status h3 {
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+        .test-status div {
+            margin: 5px 0;
+            color: #666;
+        }
+        .success { color: green !important; font-weight: bold; }
+        .error { color: red !important; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="zigzag-pattern" style="top: 0;"></div>
+    
+    <div class="container" style="min-height: 100vh; display: flex; align-items: center; justify-content: center;">
+        <div class="card" style="max-width: 600px; width: 100%;">
+            <div class="card-header text-center">
+                <h1>CSS Loading Test</h1>
+                <p style="color: var(--text-secondary);">Checking if assets are loading correctly</p>
+            </div>
+            
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <strong>Test Page:</strong> This page tests if CSS is loading correctly.
+                </div>
+                
+                <h3>What Should You See?</h3>
+                <ul>
+                    <li>Dark purple/blue gradient background</li>
+                    <li>Glass-like translucent card</li>
+                    <li>Zigzag pattern decorations</li>
+                    <li>Modern styled buttons below</li>
+                </ul>
+                
+                <div style="margin-top: 20px;">
+                    <button class="btn btn-primary">Primary Button</button>
+                    <button class="btn btn-secondary" style="margin-left: 10px;">Secondary Button</button>
+                </div>
+                
+                <div class="alert alert-success" style="margin-top: 20px;">
+                    ✅ If you see styled buttons and a glass card, CSS is working!
+                </div>
+                
+                <div class="alert alert-error" style="margin-top: 10px;">
+                    ❌ If everything looks plain and white, CSS is NOT loading
+                </div>
+            </div>
+            
+            <div class="card-footer text-center">
+                <a href="index.php" class="btn btn-outline">← Back to Login</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="zigzag-pattern" style="bottom: 0;"></div>
+    
+    <!-- Diagnostic Info -->
+    <div class="test-status">
+        <h3>🔍 CSS Load Status</h3>
+        <div id="cssCheck">Checking...</div>
+        <div id="pathCheck">Path: <code>/USSP/public/assets/css/style.css</code></div>
+        <div style="margin-top: 10px; font-size: 11px;">
+            Base URL: <code id="baseUrl"></code>
+        </div>
+    </div>
+    
+    <script>
+        // Check if CSS loaded by testing computed styles
+        window.addEventListener('load', function() {
+            const body = document.body;
+            const computedBg = window.getComputedStyle(body).backgroundColor;
+            const card = document.querySelector('.card');
+            const cardBg = card ? window.getComputedStyle(card).background : 'none';
+            
+            const cssCheck = document.getElementById('cssCheck');
+            const baseUrl = document.getElementById('baseUrl');
+            
+            // Show base URL
+            baseUrl.textContent = document.querySelector('base')?.href || 'No base tag';
+            
+            // Check if background is dark (CSS loaded) or white/transparent (CSS not loaded)
+            if (computedBg !== 'rgba(0, 0, 0, 0)' && computedBg !== 'rgb(255, 255, 255)') {
+                cssCheck.innerHTML = '<span class="success">✅ CSS IS LOADED!</span>';
+                cssCheck.innerHTML += '<br><small>Background color detected</small>';
+            } else {
+                cssCheck.innerHTML = '<span class="error">❌ CSS NOT LOADED</span>';
+                cssCheck.innerHTML += '<br><small>Check browser console for errors</small>';
+            }
+        });
+    </script>
+</body>
+</html>
