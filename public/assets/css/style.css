@@ -1,4 +1,4 @@
-:root {
+﻿:root {
     /* Blue-Violet Gradient Color Palette */
     --primary-blue: #4F46E5;
     --primary-violet: #7C3AED;
@@ -9,7 +9,7 @@
     --gradient-primary: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
     --gradient-secondary: linear-gradient(135deg, #06B6D4 0%, #4F46E5 100%);
     --gradient-accent: linear-gradient(135deg, #7C3AED 0%, #9333EA 100%);
-    --gradient-bg: linear-gradient(135deg, #1E1B4B 0%, #312E81 50%, #4C1D95 100%);
+    --gradient-bg: linear-gradient(135deg, #1E1B4B 0%, #3128 81 50%, #4C1D95 100%);
 
     /* Membership Tier Colors */
     --tier-gold: linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%);
@@ -89,20 +89,50 @@ body::after {
     opacity: 0.6;
 }
 
-/* Zigzag Decorative Element */
+/* Enhanced Zigzag Decorative Element */
 .zigzag-pattern {
     position: absolute;
     width: 100%;
-    height: 100px;
+    height: 120px;
     background:
         linear-gradient(135deg, var(--primary-blue) 25%, transparent 25%),
         linear-gradient(225deg, var(--primary-blue) 25%, transparent 25%),
         linear-gradient(45deg, var(--primary-violet) 25%, transparent 25%),
-        linear-gradient(315deg, var(--primary-violet) 25%, transparent 25%);
-    background-size: 40px 40px;
-    background-position: 0 0, 20px 0, 20px -20px, 0 -20px;
-    opacity: 0.1;
+        linear-gradient(315deg, var(--primary-violet) 25%, transparent 25%),
+        linear-gradient(135deg, var(--accent-cyan) 25%, transparent 25%),
+        linear-gradient(225deg, var(--accent-purple) 25%, transparent 25%);
+    background-size: 50px 50px, 50px 50px, 50px 50px, 50px 50px, 30px 30px, 30px 30px;
+    background-position: 0 0, 25px 0, 25px -25px, 0 -25px, 10px 10px, 35px 10px;
+    opacity: 0.15;
     pointer-events: none;
+    animation: zigzagFlow 20s linear infinite;
+    filter: blur(0.5px);
+}
+
+@keyframes zigzagFlow {
+    0% {
+        background-position: 0 0, 25px 0, 25px -25px, 0 -25px, 10px 10px, 35px 10px;
+    }
+
+    100% {
+        background-position: 50px 0, 75px 0, 75px -25px, 50px -25px, 60px 10px, 85px 10px;
+    }
+}
+
+/* Zigzag variant with depth */
+.zigzag-pattern::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background:
+        linear-gradient(45deg, rgba(124, 58, 237, 0.1) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(79, 70, 229, 0.1) 25%, transparent 25%);
+    background-size: 60px 60px;
+    background-position: 0 0, 30px 0;
+    animation: zigzagFlow 15s linear infinite reverse;
 }
 
 /* Typography */
@@ -227,6 +257,11 @@ a:hover {
 .btn-danger {
     background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
     color: white;
+}
+
+.btn-danger:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(239, 68, 68, 0.5);
 }
 
 .btn-outline {
@@ -417,7 +452,7 @@ textarea.form-control {
     color: #065F46;
 }
 
-/* Stats Cards */
+/* Stats Cards with Hover Animation */
 .stats-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -433,6 +468,15 @@ textarea.form-control {
     padding: var(--spacing-lg);
     position: relative;
     overflow: hidden;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.stat-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    background: var(--bg-card-hover);
+    border-color: rgba(124, 58, 237, 0.4);
+    box-shadow: 0 12px 40px rgba(79, 70, 229, 0.3);
 }
 
 .stat-card::before {
@@ -443,6 +487,12 @@ textarea.form-control {
     width: 4px;
     height: 100%;
     background: var(--gradient-primary);
+    transition: width 0.3s ease;
+}
+
+.stat-card:hover::before {
+    width: 6px;
+    box-shadow: 0 0 15px rgba(79, 70, 229, 0.6);
 }
 
 .stat-value {
@@ -482,7 +532,7 @@ textarea.form-control {
     font-weight: 600;
     color: var(--text-secondary);
     text-transform: uppercase;
-    font-size: 0.875rem;
+    font-size: 0875rem;
     letter-spacing: 0.05em;
 }
 
@@ -520,48 +570,356 @@ textarea.form-control {
     color: #67E8F9;
 }
 
-/* Modal */
-.modal {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.7);
-    backdrop-filter: blur(5px);
-    z-index: 1000;
+/* Professional Icon System */
+.icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    font-weight: bold;
+    font-size: 12px;
+    transition: var(--transition-medium);
+    position: relative;
+}
+
+.icon::before {
+    position: absolute;
+    display: flex;
     align-items: center;
     justify-content: center;
 }
 
-.modal.active {
-    display: flex;
+/* Icon Sizes */
+.icon-sm {
+    width: 20px;
+    height: 20px;
+    font-size: 10px;
 }
 
-.modal-content {
-    background: var(--glass-bg);
-    backdrop-filter: blur(20px);
-    border: 1px solid var(--glass-border);
-    border-radius: var(--radius-lg);
-    padding: var(--spacing-lg);
-    max-width: 600px;
-    width: 90%;
-    max-height: 90vh;
-    overflow-y: auto;
-    animation: modalSlideIn 0.3s ease;
+.icon-md {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
 }
 
-@keyframes modalSlideIn {
-    from {
-        opacity: 0;
-        transform: translateY(-50px);
-    }
+.icon-lg {
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+}
 
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+.icon-xl {
+    width: 48px;
+    height: 48px;
+    font-size: 24px;
+}
+
+/* Calendar Icon */
+.icon-calendar {
+    background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+    color: white;
+}
+
+.icon-calendar::before {
+    content: '📅';
+    font-size: inherit;
+}
+
+.icon-calendar:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4);
+}
+
+/* Announcement Icon */
+.icon-announcement {
+    background: linear-gradient(135deg, #06B6D4 0%, #4F46E5 100%);
+    color: white;
+}
+
+.icon-announcement::before {
+    content: '📢';
+    font-size: inherit;
+}
+
+.icon-announcement:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(6, 182, 212, 0.4);
+}
+
+/* Gift Icon */
+.icon-gift {
+    background: linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%);
+    color: white;
+}
+
+.icon-gift::before {
+    content: '🎁';
+    font-size: inherit;
+}
+
+.icon-gift:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+}
+
+/* Event Icon */
+.icon-event {
+    background: linear-gradient(135deg, #7C3AED 0%, #9333EA 100%);
+    color: white;
+}
+
+.icon-event::before {
+    content: '🎉';
+    font-size: inherit;
+}
+
+.icon-event:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4);
+}
+
+/* Check Icon (Success) */
+.icon-check {
+    background: #28a745;
+    color: white;
+}
+
+.icon-check::before {
+    content: '✓';
+    font-size: inherit;
+}
+
+.icon-check:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(40, 167, 69, 0.4);
+}
+
+/* Cross Icon (Error) */
+.icon-cross {
+    background: #dc3545;
+    color: white;
+}
+
+.icon-cross::before {
+    content: '✕';
+    font-size: inherit;
+}
+
+.icon-cross:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(220, 53, 69, 0.4);
+}
+
+/* Info Icon */
+.icon-info {
+    background: linear-gradient(135deg, #06B6D4 0%, #0EA5E9 100%);
+    color: white;
+}
+
+.icon-info::before {
+    content: 'ℹ';
+    font-size: inherit;
+}
+
+.icon-info:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(6, 182, 212, 0.4);
+}
+
+/* Warning Icon */
+.icon-warning {
+    background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+    color: white;
+}
+
+.icon-warning::before {
+    content: '⚠';
+    font-size: inherit;
+}
+
+.icon-warning:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+}
+
+/* Location/Pin Icon */
+.icon-location {
+    background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+    color: white;
+}
+
+.icon-location::before {
+    content: '📍';
+    font-size: inherit;
+}
+
+.icon-location:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+}
+
+/* User Icon */
+.icon-user {
+    background: linear-gradient(135deg, #06B6D4 0%, #0EA5E9 100%);
+    color: white;
+}
+
+.icon-user::before {
+    content: '👤';
+    font-size: inherit;
+}
+
+.icon-user:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(6, 182, 212, 0.4);
+}
+
+/* Star Icon */
+.icon-star {
+    background: linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%);
+    color: white;
+}
+
+.icon-star::before {
+    content: '⭐';
+    font-size: inherit;
+}
+
+.icon-star:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+}
+
+/* Lightning Icon */
+.icon-lightning {
+    background: linear-gradient(135deg, #FBBF24 0%, #F59E0B 100%);
+    color: white;
+}
+
+.icon-lightning::before {
+    content: '⚡';
+    font-size: inherit;
+}
+
+.icon-lightning:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(251, 191, 36, 0.4);
+}
+
+/* Camera Icon */
+.icon-camera {
+    background: linear-gradient(135deg, #7C3AED 0%, #9333EA 100%);
+    color: white;
+}
+
+.icon-camera::before {
+    content: '📷';
+    font-size: inherit;
+}
+
+.icon-camera:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4);
+}
+
+/* Checkmark (simpler version for inline use) */
+.icon-checkmark {
+    background: transparent;
+    color: var(--accent-cyan);
+    width: auto;
+    height: auto;
+    border-radius: 0;
+}
+
+.icon-checkmark::before {
+    content: '✓';
+    font-size: inherit;
+    font-weight: bold;
+}
+
+/* Password Field Icons - Professional Styling */
+.input-icon-lock {
+    color: var(--text-muted);
+    font-size: 1.25rem;
+}
+
+.input-icon-lock::before {
+    content: '🔒';
+    filter: grayscale(100%) brightness(1.2);
+}
+
+.input-icon-eye {
+    font-size: 1.5rem;
+    transition: all 0.3s ease;
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 4px rgba(79, 70, 229, 0.5));
+}
+
+.input-icon-eye::before {
+    content: '👁';
+}
+
+/* Closed eye when password is visible - eye with slash */
+.input-icon-eye.eye-closed {
+    position: relative;
+}
+
+.input-icon-eye.eye-closed::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 130%;
+    height: 3px;
+    background: var(--gradient-primary);
+    transform: translate(-50%, -50%) rotate(-45deg);
+    pointer-events: none;
+    box-shadow: 0 0 6px rgba(79, 70, 229, 0.7);
+}
+
+/* Visual feedback when password is visible */
+.password-toggle:hover .input-icon-eye {
+    filter: drop-shadow(0 0 8px rgba(124, 58, 237, 0.8));
+    transform: scale(1.1);
+}
+
+/* Alternative: Simple Unicode Lock & Eye */
+.icon-lock-simple {
+    color: var(--text-muted);
+}
+
+.icon-lock-simple::before {
+    content: '🔐';
+}
+
+.icon-eye-simple {
+    color: var(--text-muted);
+}
+
+.icon-eye-simple::before {
+    content: '○';
+    font-weight: bold;
+    position: relative;
+}
+
+.icon-eye-simple::after {
+    content: '◉';
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-size: 0.7em;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+/* Show filled eye on hover */
+.password-toggle:hover .icon-eye-simple::after {
+    opacity: 1;
 }
 
 /* QR Code Display */
@@ -724,4 +1082,80 @@ textarea.form-control {
 
 ::-webkit-scrollbar-thumb:hover {
     background: var(--gradient-accent);
+}
+
+/* Modal Styles */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(5px);
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.modal.active {
+    display: flex;
+    opacity: 1;
+}
+
+.modal-content {
+    background: var(--bg-card);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-lg);
+    width: 90%;
+    max-width: 500px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    transform: scale(0.9);
+    transition: transform 0.3s ease;
+    position: relative;
+}
+
+.modal.active .modal-content {
+    transform: scale(1);
+}
+
+.modal-header {
+    margin-bottom: var(--spacing-md);
+}
+
+.modal-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.modal-body {
+    margin-bottom: var(--spacing-lg);
+    color: var(--text-secondary);
+}
+
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+}
+
+.close-modal {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.close-modal:hover {
+    color: var(--text-primary);
 }

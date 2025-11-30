@@ -36,11 +36,16 @@ if ($scriptDir === '/') {
 define('ROOT_URL', $scriptDir); // e.g., /USSP/public or empty
 define('SITE_URL', $scriptDir . '/index.php'); // e.g., /USSP/public/index.php or /index.php
 
+
+
 // Make constants available to Router if needed, but Router can also detect.
 
 
+// Public Homepage
+$router->get('/', 'HomeController', 'index');
+$router->get('/home', 'HomeController', 'index');
+
 // Authentication Routes
-$router->get('/', 'AuthController', 'showLogin');
 $router->get('/login', 'AuthController', 'showLogin');
 $router->post('/login', 'AuthController', 'login');
 $router->get('/register', 'AuthController', 'showRegister');
@@ -77,6 +82,11 @@ $router->get('/admin/students', 'AdminController', 'students');
 $router->post('/admin/create-student', 'AdminController', 'createStudent');
 $router->post('/admin/update-student', 'AdminController', 'updateStudent');
 $router->get('/admin/delete-student/:id', 'AdminController', 'deleteStudent');
+
+// Admin Carousel (Homepage Banner)
+$router->get('/admin/carousel', 'AdminController', 'carousel');
+$router->post('/admin/carousel/upload', 'AdminController', 'uploadCarouselSlide');
+$router->get('/admin/carousel/delete/:id', 'AdminController', 'deleteCarouselSlide');
 
 // Admin Quick Actions
 $router->get('/admin/add-student', 'AdminController', 'addStudent');

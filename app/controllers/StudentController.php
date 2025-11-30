@@ -4,6 +4,7 @@ require_once __DIR__ . '/../models/User.php';
 require_once __DIR__ . '/../models/Event.php';
 require_once __DIR__ . '/../models/Announcement.php';
 require_once __DIR__ . '/../models/Benefit.php';
+require_once __DIR__ . '/../models/Carousel.php';
 
 class StudentController {
     private $eventModel;
@@ -43,6 +44,10 @@ class StudentController {
         
         $recentAnnouncements = $this->announcementModel->getRecent(5, $membershipTier);
         $benefits = $this->benefitModel->getByTier($membershipTier);
+        
+        // Fetch carousel slides
+        $carouselModel = new Carousel();
+        $slides = $carouselModel->getAllSlides();
         
         require_once __DIR__ . '/../views/student/dashboard.php';
     }

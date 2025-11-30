@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Benefits - USSP Portal</title>
+    <title>My Benefits - Unor SSG Portal</title>
     <link rel="stylesheet" href="/assets/css/style.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
     <nav class="navbar">
         <div class="container navbar-container">
-            <div class="navbar-brand">USSP Portal</div>
+            <div class="navbar-brand">Unor SSG Portal</div>
             <ul class="navbar-nav">
                 <li><a href="/student/dashboard" class="nav-link">Dashboard</a></li>
                 <li><a href="/student/events" class="nav-link">Events</a></li>
@@ -55,14 +55,14 @@
                 <?php foreach ($benefits as $benefit): ?>
                     <div class="card">
                         <div class="card-header">
-                            <h3>🎁 <?php echo htmlspecialchars($benefit['title']); ?></h3>
+                            <h3><span class="icon icon-gift icon-sm" style="margin-right: 0.5rem;"></span><?php echo htmlspecialchars($benefit['title']); ?></h3>
                         </div>
                         <div class="card-body">
                             <p><?php echo nl2br(htmlspecialchars($benefit['description'])); ?></p>
                         </div>
                         <div class="card-footer">
                             <?php if ($benefit['allowed_tiers'] === 'all'): ?>
-                                <span style="color: var(--accent-cyan); font-size: 0.875rem;">✓ Available to all members</span>
+                                <span style="color: var(--accent-cyan); font-size: 0.875rem;"><span class="icon-checkmark">✓</span> Available to all members</span>
                             <?php else: ?>
                                 <?php 
                                 $allowedTiers = explode(',', $benefit['allowed_tiers']);

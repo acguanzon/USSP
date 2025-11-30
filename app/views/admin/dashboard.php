@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard - USSP Portal</title>
+    <title>Admin Dashboard - Unor SSG Portal</title>
     <link rel="stylesheet" href="/assets/css/style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,6 +20,7 @@
                 <li><a href="/admin/announcements" class="nav-link">Announcements</a></li>
                 <li><a href="/admin/benefits" class="nav-link">Benefits</a></li>
                 <li><a href="/admin/students" class="nav-link">Students</a></li>
+                <li><a href="/admin/carousel" class="nav-link">Homepage Banner</a></li>
                 <li><a href="/logout" class="nav-link">Logout</a></li>
             </ul>
         </div>

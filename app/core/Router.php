@@ -54,7 +54,7 @@ class Router {
         }
         
         // Debug output (remove this in production)
-        // echo "<!-- DEBUG: Requested path: $path -->";
+        // echo "<!-- DEBUG: Requested path: $path, Method: $requestMethod -->";
         
         foreach ($this->routes as $route) {
             $pattern = $this->convertToRegex($route['path']);

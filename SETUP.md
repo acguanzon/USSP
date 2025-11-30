@@ -89,7 +89,7 @@ Now you can access the site at `http://ussp.local`
 - Go to: `http://ussp.local`
 
 **If not using virtual host:**
-- Go to: `http://localhost/USSP/public`
+- Go tot: `http://localhost/USSP/public`
 
 ### Step 7: Login
 

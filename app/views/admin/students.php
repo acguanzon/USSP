@@ -3,21 +3,114 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manage Students - USSP Portal</title>
-    <link rel="stylesheet" href="/assets/css/style.css">
+    <title>Manage Students - Unor SSG Portal</title>
+    <link rel="stylesheet" href="<?php echo SITE_URL; ?>/../assets/css/style.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Premium Table Styles */
+        .table {
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        .table thead th {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(168, 85, 247, 0.1) 100%);
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.05em;
+            padding: 1rem 1.25rem;
+            border-bottom: 2px solid rgba(99, 102, 241, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .table tbody tr {
+            background: rgba(255, 255, 255, 0.02);
+            transition: all 0.2s ease;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .table tbody tr:nth-child(even) {
+            background: rgba(255, 255, 255, 0.04);
+        }
+        .table tbody tr:hover {
+            background: rgba(99, 102, 241, 0.1);
+            transform: scale(1.005);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        .table td {
+            padding: 1rem 1.25rem;
+            font-size: 0.9rem;
+            vertical-align: middle;
+            color: rgba(255, 255, 255, 0.85);
+        }
+        .table td:first-child {
+            font-weight: 600;
+            color: #fff;
+        }
+        .btn {
+            transition: all 0.2s ease;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        .membership-badge {
+            font-size: 0.75rem;
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        .search-box {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+        .search-box input {
+            padding-left: 3rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        .search-box input:focus {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(99, 102, 241, 0.5);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.4);
+        }
+        .stats-footer {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: rgba(99, 102, 241, 0.05);
+            border-top: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 0 0 12px 12px;
+            text-align: center;
+        }
+        .stats-footer span {
+            font-weight: 600;
+            color: #6366f1;
+        }
+    </style>
 </head>
 <body>
     <nav class="navbar">
         <div class="container navbar-container">
             <div class="navbar-brand">USSP Admin</div>
             <ul class="navbar-nav">
-                <li><a href="/admin/dashboard" class="nav-link">Dashboard</a></li>
-                <li><a href="/admin/events" class="nav-link">Events</a></li>
-                <li><a href="/admin/announcements" class="nav-link">Announcements</a></li>
-                <li><a href="/admin/benefits" class="nav-link">Benefits</a></li>
-                <li><a href="/admin/students" class="nav-link active">Students</a></li>
-                <li><a href="/logout" class="nav-link">Logout</a></li>
+                <li><a href="<?php echo SITE_URL; ?>/admin/dashboard" class="nav-link">Dashboard</a></li>
+                <li><a href="<?php echo SITE_URL; ?>/admin/events" class="nav-link">Events</a></li>
+                <li><a href="<?php echo SITE_URL; ?>/admin/announcements" class="nav-link">Announcements</a></li>
+                <li><a href="<?php echo SITE_URL; ?>/admin/benefits" class="nav-link">Benefits</a></li>
+                <li><a href="<?php echo SITE_URL; ?>/admin/students" class="nav-link active">Students</a></li>
+                <li><a href="<?php echo SITE_URL; ?>/admin/carousel" class="nav-link">Homepage Banner</a></li>
+                <li><a href="<?php echo SITE_URL; ?>/logout" class="nav-link">Logout</a></li>
             </ul>
         </div>
     </nav>
@@ -36,12 +129,13 @@
         </div>
         
         <!-- Search Bar -->
-        <div class="card" style="margin-bottom: 1.5rem;">
-            <input type="text" id="searchInput" class="form-control" placeholder="Search by name or email..." onkeyup="filterTable()">
+        <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="searchInput" class="form-control" placeholder="Search by name or email..." onkeyup="filterStudents()">
         </div>
         
         <!-- Students Table -->
-        <div class="card">
+        <div class="card" style="overflow: hidden; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1);">
             <table class="table" id="studentsTable">
                 <thead>
                     <tr>
@@ -95,16 +189,13 @@
                                 <td>
                                     <div style="display: flex; gap: 0.5rem; align-items: center;">
                                         <button onclick='openEditModal(<?php echo json_encode($student); ?>)' 
-                                                class="btn btn-outline" 
-                                                style="padding: 0.5rem 1rem; font-size: 0.875rem; display: inline-flex; align-items: center; gap: 0.25rem;">
+                                                class="btn btn-outline">
                                             <span>✏️</span> Edit
                                         </button>
-                                        <a href="/admin/delete-student/<?php echo $student['id']; ?>" 
-                                           onclick="return confirmDelete('Delete student: <?php echo htmlspecialchars($student['name']); ?>?')" 
-                                           class="btn btn-danger" 
-                                           style="padding: 0.5rem 1rem; font-size: 0.875rem; display: inline-flex; align-items: center; gap: 0.25rem;">
+                                        <button onclick="confirmDelete(<?php echo $student['id']; ?>, '<?php echo htmlspecialchars($student['name']); ?>')" 
+                                                class="btn btn-danger">
                                             <span>🗑️</span> Delete
-                                        </a>
+                                        </button>
                                     </div>
                                 </td>
                             </tr>
@@ -113,8 +204,8 @@
                 </tbody>
             </table>
             
-            <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--glass-border);">
-                <p class="text-center" style="color: var(--text-muted);">
+            <div class="stats-footer">
+                <p style="margin: 0; color: rgba(255, 255, 255, 0.7); font-size: 0.9rem;">
                     Total Students: <span id="totalCount"><?php echo count($students); ?></span> 
                     | Showing: <span id="visibleCount"><?php echo count($students); ?></span>
                 </p>
@@ -126,7 +217,7 @@
     <div id="addStudentModal" class="modal">
         <div class="modal-content">
             <h2>Add New Student</h2>
-            <form action="/admin/create-student" method="POST">
+            <form action="<?php echo SITE_URL; ?>/admin/create-student" method="POST">
                 <div class="form-group">
                     <label for="name" class="form-label">Full Name</label>
                     <input type="text" id="name" name="name" class="form-control" required>
@@ -154,17 +245,17 @@
                 
                 <div class="form-group">
                     <label for="membership_tier" class="form-label">Membership Tier</label>
-                    <select id="membership_tier" name="membership_tier" class="form-control" style="background: rgba(30, 27, 43, 0.8); color: white;">
-                        <option value="blue" style="background: rgba(30, 27, 43, 0.95); color: white;" selected>🔵 Blue Membership</option>
-                        <option value="gold" style="background: rgba(30, 27, 43, 0.95); color: white;">🟡 Gold Membership</option>
-                        <option value="academic_beneficiary" style="background: rgba(30, 27, 43, 0.95); color: white;">🟢 Academic Beneficiary</option>
+                    <select id="membership_tier" name="membership_tier" class="form-control" required>
+                        <option value="gold">Gold Membership</option>
+                        <option value="blue">Blue Membership</option>
+                        <option value="academic_beneficiary">Academic Beneficiary</option>
                     </select>
                 </div>
-
+                
                 <div class="form-group">
-                    <label for="membership_expiry" class="form-label">Membership Expiry Date</label>
+                    <label for="membership_expiry" class="form-label">Membership Expiry</label>
                     <input type="date" id="membership_expiry" name="membership_expiry" class="form-control">
-                    <small style="color: var(--text-muted); display: block; margin-top: 0.5rem;">Leave blank for no expiration</small>
+                    <small style="color: var(--text-muted); display: block; margin-top: 0.5rem;">Leave empty for no expiry</small>
                 </div>
                 
                 <div style="display: flex; gap: 1rem;">
@@ -178,8 +269,8 @@
     <!-- Edit Student Modal -->
     <div id="editStudentModal" class="modal">
         <div class="modal-content">
-            <h2>Edit Student Details</h2>
-            <form action="/admin/update-student" method="POST">
+            <h2>Edit Student</h2>
+            <form action="<?php echo SITE_URL; ?>/admin/update-student" method="POST">
                 <input type="hidden" id="edit_id" name="id">
                 
                 <div class="form-group">
@@ -194,35 +285,65 @@
 
                 <div class="form-group">
                     <label for="edit_contact_number" class="form-label">Contact Number</label>
-                    <input type="text" id="edit_contact_number" name="contact_number" class="form-control">
+                    <input type="text" id="edit_contact_number" name="contact_number" class="form-control" placeholder="e.g. 09123456789">
+                </div>
+                
+                <div class="form-group">
+                    <label for="edit_password" class="form-label">New Password (Optional)</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">🔒</span>
+                        <input type="password" id="edit_password" name="password" class="form-control has-toggle" minlength="6">
+                        <span class="password-toggle" onclick="togglePassword('edit_password')">👁️</span>
+                    </div>
+                    <small style="color: var(--text-muted); display: block; margin-top: 0.5rem;">Leave blank to keep current password</small>
                 </div>
                 
                 <div class="form-group">
                     <label for="edit_membership_tier" class="form-label">Membership Tier</label>
-                    <select id="edit_membership_tier" name="membership_tier" class="form-control" style="background: rgba(30, 27, 43, 0.8); color: white;">
-                        <option value="blue" style="background: rgba(30, 27, 43, 0.95); color: white;">🔵 Blue Membership</option>
-                        <option value="gold" style="background: rgba(30, 27, 43, 0.95); color: white;">🟡 Gold Membership</option>
-                        <option value="academic_beneficiary" style="background: rgba(30, 27, 43, 0.95); color: white;">🟢 Academic Beneficiary</option>
+                    <select id="edit_membership_tier" name="membership_tier" class="form-control" required>
+                        <option value="gold">Gold Membership</option>
+                        <option value="blue">Blue Membership</option>
+                        <option value="academic_beneficiary">Academic Beneficiary</option>
                     </select>
                 </div>
-
+                
                 <div class="form-group">
-                    <label for="edit_membership_expiry" class="form-label">Membership Expiry Date</label>
+                    <label for="edit_membership_expiry" class="form-label">Membership Expiry</label>
                     <input type="date" id="edit_membership_expiry" name="membership_expiry" class="form-control">
-                    <small style="color: var(--text-muted); display: block; margin-top: 0.5rem;">Leave blank for no expiration</small>
                 </div>
                 
                 <div style="display: flex; gap: 1rem;">
-                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                    <button type="submit" class="btn btn-primary">Update Student</button>
                     <button type="button" onclick="closeModal('editStudentModal')" class="btn btn-outline">Cancel</button>
                 </div>
             </form>
         </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content" style="max-width: 400px;">
+            <h2>Confirm Deletion</h2>
+            <p id="deleteMessage">Are you sure you want to delete this student? This action cannot be undone.</p>
+            <div style="display: flex; margin-top: 1.5rem; justify-content: space-between;">
+                <button type="button" onclick="closeModal('deleteModal')" class="btn btn-outline">Cancel</button>
+                <form id="deleteForm" method="GET" action="" style="margin: 0;">
+                    <button type="submit" class="btn btn-danger">Delete Student</button>
+                </form>
+            </div>
+        </div>
+    </div>
     
-    <script src="/assets/js/main.js"></script>
+    <script src="<?php echo SITE_URL; ?>/../assets/js/main.js"></script>
     <script>
+        function togglePassword(inputId) {
+            const input = document.getElementById(inputId);
+            const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
+            input.setAttribute('type', type);
+        }
+
         // Search functionality
-        function filterTable() {
+        function filterStudents() {
             const searchInput = document.getElementById('searchInput');
             const filter = searchInput.value.toLowerCase();
             const table = document.getElementById('studentsTable');
@@ -255,6 +376,14 @@
             document.getElementById('edit_membership_expiry').value = student.membership_expiry || '';
             
             openModal('editStudentModal');
+        }
+
+        function confirmDelete(id, name) {
+            const deleteForm = document.getElementById('deleteForm');
+            const deleteMessage = document.getElementById('deleteMessage');
+            deleteForm.action = `<?php echo SITE_URL; ?>/admin/delete-student/${id}`;
+            deleteMessage.textContent = `Are you sure you want to delete student "${name}"? This action cannot be undone.`;
+            openModal('deleteModal');
         }
     </script>
 </body>

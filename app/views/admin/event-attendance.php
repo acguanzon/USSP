@@ -4,9 +4,46 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Event Applicants - <?php echo htmlspecialchars($event['title']); ?></title>
-    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="<?php echo SITE_URL; ?>/../assets/css/style.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
+        /* Compact Table Styling */
+        .table {
+            border-collapse: collapse;
+        }
+        .table td, .table th {
+            padding: 0.5rem 0.75rem !important;
+            font-size: 0.875rem;
+            vertical-align: middle;
+            line-height: 1.3;
+        }
+        .table th {
+            font-size: 0.875rem;
+            font-weight: 600;
+            padding: 0.6rem 0.75rem !important;
+        }
+        .table tbody tr {
+            height: auto;
+        }
+        .btn {
+            padding: 0.4rem 0.75rem !important;
+            font-size: 0.8rem !important;
+            line-height: 1.2;
+        }
+        .membership-badge {
+            font-size: 0.7rem !important;
+            padding: 0.2rem 0.5rem !important;
+            line-height: 1;
+        }
+        .status-badge {
+            font-size: 0.7rem !important;
+            padding: 0.2rem 0.6rem !important;
+            line-height: 1;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 0.4rem;
+        }
         .tabs {
             display: flex;
             gap: 0.5rem;
@@ -60,12 +97,13 @@
         <div class="container navbar-container">
             <div class="navbar-brand">USSP Admin</div>
             <ul class="navbar-nav">
-                <li><a href="/admin/dashboard" class="nav-link">Dashboard</a></li>
-                <li><a href="/admin/events" class="nav-link active">Events</a></li>
-                <li><a href="/admin/announcements" class="nav-link">Announcements</a></li>
-                <li><a href="/admin/benefits" class="nav-link">Benefits</a></li>
-                <li><a href="/admin/students" class="nav-link">Students</a></li>
-                <li><a href="/logout" class="nav-link">Logout</a></li>
+                <li><a href="<?php echo SITE_URL; ?>/admin/dashboard" class="nav-link">Dashboard</a></li>
+                <li><a href="<?php echo SITE_URL; ?>/admin/events" class="nav-link active">Events</a></li>
+                <li><a href="<?php echo SITE_URL; ?>/admin/announcements" class="nav-link">Announcements</a></li>
+                <li><a href="<?php echo SITE_URL; ?>/admin/benefits" class="nav-link">Benefits</a></li>
+                <li><a href="<?php echo SITE_URL; ?>/admin/students"  class="nav-link">Students</a></li>
+                <li><a href="<?php echo SITE_URL; ?>/admin/carousel" class="nav-link">Homepage Banner</a></li>
+                <li><a href="<?php echo SITE_URL; ?>/logout" class="nav-link">Logout</a></li>
             </ul>
         </div>
     </nav>
@@ -76,7 +114,7 @@
         <?php endif; ?>
         
         <div style="margin-bottom: 2rem;">
-            <a href="/admin/events" class="btn btn-outline" style="margin-bottom: 1rem;">← Back to Events</a>
+            <a href="<?php echo SITE_URL; ?>/admin/events" class="btn btn-outline" style="margin-bottom: 1rem;">← Back to Events</a>
             <h1>Event Applicants</h1>
             <div class="card" style="margin-top: 1rem;">
                 <h3><?php echo htmlspecialchars($event['title']); ?></h3>
@@ -89,10 +127,10 @@
 
         <!-- Tabs -->
         <div class="tabs">
-            <button class="tab active" onclick="filterByStatus('all')">All (<?php echo count($attendance); ?>)</button>
-            <button class="tab" onclick="filterByStatus('pending')">Pending (<?php echo count(array_filter($attendance, fn($a) => ($a['status'] ?? 'pending') === 'pending')); ?>)</button>
-            <button class="tab" onclick="filterByStatus('accepted')">Registered (<?php echo count(array_filter($attendance, fn($a) => ($a['status'] ?? 'pending') === 'accepted')); ?>)</button>
-            <button class="tab" onclick="filterByStatus('rejected')">Rejected (<?php echo count(array_filter($attendance, fn($a) => ($a['status'] ?? 'pending') === 'rejected')); ?>)</button>
+            <button class="tab active" onclick="filterByStatus('all', this)">All (<?php echo count($attendance); ?>)</button>
+            <button class="tab" onclick="filterByStatus('pending', this)">Pending (<?php echo count(array_filter($attendance, fn($a) => ($a['status'] ?? 'pending') === 'pending')); ?>)</button>
+            <button class="tab" onclick="filterByStatus('accepted', this)">Registered (<?php echo count(array_filter($attendance, fn($a) => ($a['status'] ?? 'pending') === 'accepted')); ?>)</button>
+            <button class="tab" onclick="filterByStatus('rejected', this)">Rejected (<?php echo count(array_filter($attendance, fn($a) => ($a['status'] ?? 'pending') === 'rejected')); ?>)</button>
         </div>
 
         <!-- Search and Sort Controls -->
@@ -162,18 +200,14 @@
                                 <td>
                                     <?php if ($status === 'pending'): ?>
                                         <div class="action-buttons">
-                                            <a href="/admin/accept-applicant/<?php echo $event['id']; ?>/<?php echo $applicant['user_id']; ?>" 
-                                               class="btn btn-primary" 
-                                               style="padding: 0.5rem 1rem; font-size: 0.875rem;"
-                                               onclick="return confirm('Accept this applicant?')">
+                                            <button onclick="confirmAccept(<?php echo $event['id']; ?>, <?php echo $applicant['user_id']; ?>, '<?php echo htmlspecialchars($applicant['name']); ?>')" 
+                                               class="btn btn-primary">
                                                 Accept
-                                            </a>
-                                            <a href="/admin/reject-applicant/<?php echo $event['id']; ?>/<?php echo $applicant['user_id']; ?>" 
-                                               class="btn btn-danger" 
-                                               style="padding: 0.5rem 1rem; font-size: 0.875rem;"
-                                               onclick="return confirm('Reject this applicant?')">
+                                            </button>
+                                            <button onclick="confirmReject(<?php echo $event['id']; ?>, <?php echo $applicant['user_id']; ?>, '<?php echo htmlspecialchars($applicant['name']); ?>')" 
+                                               class="btn btn-danger">
                                                 Reject
-                                            </a>
+                                            </button>
                                         </div>
                                     <?php else: ?>
                                         <span style="color: var(--text-muted); font-size: 0.875rem;">—</span>
@@ -193,17 +227,58 @@
         </div>
     </div>
     
-    <script src="/assets/js/main.js"></script>
+    <!-- Accept Confirmation Modal -->
+    <div id="acceptModal" class="modal">
+        <div class="modal-content" style="max-width: 400px;">
+            <h2>Confirm Accept</h2>
+            <p id="acceptMessage">Are you sure you want to accept this applicant?</p>
+            <div style="display: flex; margin-top: 1.5rem; justify-content: space-between;">
+                <button onclick="closeModal('acceptModal')" class="btn btn-outline">Cancel</button>
+                <a id="acceptLink" href="" class="btn btn-primary">Accept Applicant</a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Reject Confirmation Modal -->
+    <div id="rejectModal" class="modal">
+        <div class="modal-content" style="max-width: 400px;">
+            <h2>Confirm Reject</h2>
+            <p id="rejectMessage">Are you sure you want to reject this applicant?</p>
+            <div style="display: flex; margin-top: 1.5rem; justify-content: space-between;">
+                <button onclick="closeModal('rejectModal')" class="btn btn-outline">Cancel</button>
+                <a id="rejectLink" href="" class="btn btn-danger">Reject Applicant</a>
+            </div>
+        </div>
+    </div>
+    
+    <script src="<?php echo SITE_URL; ?>/../assets/js/main.js"></script>
     <script>
         let currentStatusFilter = 'all';
         
+        // Confirmation functions
+        function confirmAccept(eventId, userId, userName) {
+            const acceptLink = document.getElementById('acceptLink');
+            const acceptMessage = document.getElementById('acceptMessage');
+            acceptLink.href = `<?php echo SITE_URL; ?>/admin/accept-applicant/${eventId}/${userId}`;
+            acceptMessage.textContent = `Accept "${userName}" for this event?`;
+            openModal('acceptModal');
+        }
+        
+        function confirmReject(eventId, userId, userName) {
+            const rejectLink = document.getElementById('rejectLink');
+            const rejectMessage = document.getElementById('rejectMessage');
+            rejectLink.href = `<?php echo SITE_URL; ?>/admin/reject-applicant/${eventId}/${userId}`;
+            rejectMessage.textContent = `Reject "${userName}" from this event?`;
+            openModal('rejectModal');
+        }
+        
         // Tab filtering
-        function filterByStatus(status) {
+        function filterByStatus(status, clickedElement) {
             currentStatusFilter = status;
             
             // Update active tab
             document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
-            event.target.classList.add('active');
+            clickedElement.classList.add('active');
             
             filterTable();
         }

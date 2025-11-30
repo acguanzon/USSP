@@ -73,6 +73,7 @@
                 <li><a href="<?= SITE_URL ?>/admin/announcements" class="nav-link">Announcements</a></li>
                 <li><a href="<?= SITE_URL ?>/admin/benefits" class="nav-link">Benefits</a></li>
                 <li><a href="<?= SITE_URL ?>/admin/students" class="nav-link">Students</a></li>
+                <li><a href="<?= SITE_URL ?>/admin/carousel" class="nav-link">Homepage Banner</a></li>
                 <li><a href="<?= SITE_URL ?>/logout" class="nav-link">Logout</a></li>
             </ul>
         </div>

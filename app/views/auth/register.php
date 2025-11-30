@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register - USSP Portal</title>
+    <title>Register - Unor SSG Sectoral Program</title>
     <link rel="stylesheet" href="<?= ROOT_URL ?>/assets/css/style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -39,7 +39,7 @@
                     <div class="form-group">
                         <label for="email" class="form-label">Email Address</label>
                         <div class="input-wrapper">
-                            <span class="input-icon">📧</span>
+                            <span class="input-icon">✉</span>
                             <input type="email" id="email" name="email" class="form-control" placeholder="your.email@university.edu" required>
                         </div>
                     </div>
@@ -62,18 +62,18 @@
                     <div class="form-group">
                         <label for="password" class="form-label">Password</label>
                         <div class="input-wrapper">
-                            <span class="input-icon">🔒</span>
+                            <span class="input-icon input-icon-lock"></span>
                             <input type="password" id="password" name="password" class="form-control has-toggle" placeholder="At least 6 characters" required>
-                            <span class="password-toggle" onclick="togglePassword('password')">👁️</span>
+                            <span class="password-toggle" onclick="togglePassword('password')"><span class="input-icon-eye"></span></span>
                         </div>
                     </div>
                     
                     <div class="form-group">
                         <label for="confirm_password" class="form-label">Confirm Password</label>
                         <div class="input-wrapper">
-                            <span class="input-icon">🔒</span>
+                            <span class="input-icon input-icon-lock"></span>
                             <input type="password" id="confirm_password" name="confirm_password" class="form-control has-toggle" placeholder="Re-enter your password" required>
-                            <span class="password-toggle" onclick="togglePassword('confirm_password')">👁️</span>
+                            <span class="password-toggle" onclick="togglePassword('confirm_password')"><span class="input-icon-eye"></span></span>
                         </div>
                     </div>
                     

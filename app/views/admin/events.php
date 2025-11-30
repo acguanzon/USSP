@@ -4,11 +4,30 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manage Events - USSP Portal</title>
-    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="<?php echo SITE_URL; ?>/../assets/css/style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        .table td, .table th {
+            padding: 0.5rem 0.75rem !important;
+            font-size: 0.9rem;
+            vertical-align: middle;
+        }
+        .table th {
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+        .btn {
+            padding: 0.4rem 0.75rem !important;
+            font-size: 0.875rem !important;
+        }
+        .membership-badge {
+            font-size: 0.7rem !important;
+            padding: 0.2rem 0.5rem !important;
+        }
+    </style>
 </head>
 <body>
     <!-- Navigation -->
@@ -16,12 +35,13 @@
         <div class="container navbar-container">
             <div class="navbar-brand">USSP Admin</div>
             <ul class="navbar-nav">
-                <li><a href="/admin/dashboard" class="nav-link">Dashboard</a></li>
-                <li><a href="/admin/events" class="nav-link active">Events</a></li>
-                <li><a href="/admin/announcements" class="nav-link">Announcements</a></li>
-                <li><a href="/admin/benefits" class="nav-link">Benefits</a></li>
-                <li><a href="/admin/students" class="nav-link">Students</a></li>
-                <li><a href="/logout" class="nav-link">Logout</a></li>
+                <li><a href="<?php echo SITE_URL; ?>/admin/dashboard" class="nav-link">Dashboard</a></li>
+                <li><a href="<?php echo SITE_URL; ?>/admin/events" class="nav-link active">Events</a></li>
+                <li><a href="<?php echo SITE_URL; ?>/admin/announcements" class="nav-link">Announcements</a></li>
+                <li><a href="<?php echo SITE_URL; ?>/admin/benefits" class="nav-link">Benefits</a></li>
+                <li><a href="<?php echo SITE_URL; ?>/admin/students" class="nav-link">Students</a></li>
+                <li><a href="<?php echo SITE_URL; ?>/admin/carousel" class="nav-link">Homepage Banner</a></li>
+                <li><a href="<?php echo SITE_URL; ?>/logout" class="nav-link">Logout</a></li>
             </ul>
         </div>
     </nav>
@@ -83,21 +103,19 @@
                                     ?>
                                 </td>
                                 <td>
-                                    <button onclick="showQRCode(<?php echo $event['id']; ?>)" class="btn btn-secondary" style="padding: 0.5rem 1rem;">
+                                    <button onclick="showQRCode(<?php echo $event['id']; ?>)" class="btn btn-secondary">
                                         View QR
                                     </button>
                                 </td>
                                 <td>
-                                    <a href="/admin/event-attendance/<?php echo $event['id']; ?>" class="btn btn-outline" style="padding: 0.5rem 1rem;">
+                                    <a href="<?php echo SITE_URL; ?>/admin/event-attendance/<?php echo $event['id']; ?>" class="btn btn-secondary">
                                         View
                                     </a>
                                 </td>
                                 <td>
-                                    <a href="/admin/delete-event/<?php echo $event['id']; ?>" 
-                                       onclick="return confirmDelete('Delete this event?')" 
-                                       class="btn btn-danger" style="padding: 0.5rem 1rem;">
+                                    <button onclick="confirmDelete(<?php echo $event['id']; ?>)" class="btn btn-danger">
                                         Delete
-                                    </a>
+                                    </button>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -110,8 +128,7 @@
     <!-- Create Event Modal -->
     <div id="createEventModal" class="modal">
         <div class="modal-content">
-            <h2>Create New Event</h2>
-            <form action="/admin/create-event" method="POST">
+            <form action="<?php echo SITE_URL; ?>/admin/create-event" method="POST">
                 <div class="form-group">
                     <label for="title" class="form-label">Event Title</label>
                     <input type="text" id="title" name="title" class="form-control" required>
@@ -177,8 +194,28 @@
         </div>
     </div>
     
-    <script src="/assets/js/main.js"></script>
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content" style="max-width: 400px;">
+            <h2>Confirm Deletion</h2>
+            <p>Are you sure you want to delete this event? This action cannot be undone.</p>
+            <div style="display: flex; margin-top: 1.5rem; justify-content: space-between;">
+                <button onclick="closeModal('deleteModal')" class="btn btn-outline">Cancel</button>
+                <form id="deleteForm" method="GET" action="" style="margin: 0;">
+                    <button type="submit" class="btn btn-danger">Delete Event</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="<?php echo SITE_URL; ?>/../assets/js/main.js"></script>
     <script>
+        function confirmDelete(id) {
+            const deleteForm = document.getElementById('deleteForm');
+            deleteForm.action = `<?php echo SITE_URL; ?>/admin/delete-event/${id}`;
+            openModal('deleteModal');
+        }
+
         function showQRCode(eventId) {
             const qrData = JSON.stringify({ event_id: eventId, type: 'event_attendance' });
             generateQRCode('qrcode', qrData);

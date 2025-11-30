@@ -3,21 +3,41 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manage Benefits - USSP Portal</title>
-    <link rel="stylesheet" href="/assets/css/style.css">
+    <title>Manage Benefits - Unor SSG Portal</title>
+    <link rel="stylesheet" href="<?php echo SITE_URL; ?>/../assets/css/style.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        .table td, .table th {
+            padding: 0.75rem 1rem !important;
+            font-size: 0.9rem;
+            vertical-align: middle;
+        }
+        .table th {
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+        .btn {
+            padding: 0.4rem 0.75rem !important;
+            font-size: 0.875rem !important;
+        }
+        .membership-badge {
+            font-size: 0.7rem !important;
+            padding: 0.2rem 0.5rem !important;
+        }
+    </style>
 </head>
 <body>
     <nav class="navbar">
         <div class="container navbar-container">
             <div class="navbar-brand">USSP Admin</div>
             <ul class="navbar-nav">
-                <li><a href="/admin/dashboard" class="nav-link">Dashboard</a></li>
-                <li><a href="/admin/events" class="nav-link">Events</a></li>
-                <li><a href="/admin/announcements" class="nav-link">Announcements</a></li>
-                <li><a href="/admin/benefits" class="nav-link active">Benefits</a></li>
-                <li><a href="/admin/students" class="nav-link">Students</a></li>
-                <li><a href="/logout" class="nav-link">Logout</a></li>
+                <li><a href="<?php echo SITE_URL; ?>/admin/dashboard" class="nav-link">Dashboard</a></li>
+                <li><a href="<?php echo SITE_URL; ?>/admin/events" class="nav-link">Events</a></li>
+                <li><a href="<?php echo SITE_URL; ?>/admin/announcements" class="nav-link">Announcements</a></li>
+                <li><a href="<?php echo SITE_URL; ?>/admin/benefits" class="nav-link active">Benefits</a></li>
+                <li><a href="<?php echo SITE_URL; ?>/admin/students" class="nav-link">Students</a></li>
+                <li><a href="<?php echo SITE_URL; ?>/admin/carousel" class="nav-link">Homepage Banner</a></li>
+                <li><a href="<?php echo SITE_URL; ?>/logout" class="nav-link">Logout</a></li>
             </ul>
         </div>
     </nav>
@@ -69,9 +89,7 @@
                                     <?php endforeach; ?>
                                 </td>
                                 <td>
-                                    <a href="/admin/delete-benefit/<?php echo $benefit['id']; ?>" 
-                                       onclick="return confirmDelete('Delete this benefit?')" 
-                                       class="btn btn-danger" style="padding: 0.5rem 1rem;">Delete</a>
+                                    <button onclick="confirmDelete(<?php echo $benefit['id']; ?>)" class="btn btn-danger">Delete</button>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -81,10 +99,11 @@
         </div>
     </div>
     
+    <!-- Create Benefit Modal -->
     <div id="createBenefitModal" class="modal">
         <div class="modal-content">
             <h2>Add New Benefit</h2>
-            <form action="/admin/create-benefit" method="POST">
+            <form action="<?php echo SITE_URL; ?>/admin/create-benefit" method="POST">
                 <div class="form-group">
                     <label for="title" class="form-label">Benefit Title</label>
                     <input type="text" id="title" name="title" class="form-control" required>
@@ -92,28 +111,28 @@
                 
                 <div class="form-group">
                     <label for="description" class="form-label">Description</label>
-                    <textarea id="description" name="description" class="form-control" rows="4" required></textarea>
+                    <textarea id="description" name="description" class="form-control" required></textarea>
                 </div>
                 
                 <div class="form-group">
-                    <label class="form-label">Available to Membership Tiers</label>
-                    <div style="padding: 1rem; background: var(--bg-card); border-radius: var(--radius-sm);">
-                        <div style="margin-bottom: 0.5rem;">
-                            <input type="checkbox" id="tier_all" name="allowed_tiers" value="all" onchange="toggleTierCheckboxes(this)">
-                            <label for="tier_all" style="margin-left: 0.5rem;">All Tiers</label>
-                        </div>
-                        <div style="margin-bottom: 0.5rem;">
-                            <input type="checkbox" class="tier-checkbox" id="tier_gold" name="allowed_tiers[]" value="gold">
-                            <label for="tier_gold" style="margin-left: 0.5rem;">Gold Membership</label>
-                        </div>
-                        <div style="margin-bottom: 0.5rem;">
-                            <input type="checkbox" class="tier-checkbox" id="tier_blue" name="allowed_tiers[]" value="blue">
-                            <label for="tier_blue" style="margin-left: 0.5rem;">Blue Membership</label>
-                        </div>
-                        <div>
-                            <input type="checkbox" class="tier-checkbox" id="tier_academic" name="allowed_tiers[]" value="academic_beneficiary">
-                            <label for="tier_academic" style="margin-left: 0.5rem;">Academic Beneficiary</label>
-                        </div>
+                    <label class="form-label">Allowed Membership Tiers</label>
+                    <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem;">
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                            <input type="checkbox" name="allowed_tiers[]" value="all" onchange="toggleTierCheckboxes(this)" checked style="cursor: pointer;">
+                            <span class="membership-badge" style="margin: 0; background: var(--text-muted);">All Members</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                            <input type="checkbox" name="allowed_tiers[]" value="gold" class="tier-checkbox" disabled style="cursor: pointer;">
+                            <span class="membership-badge badge-gold" style="margin: 0;">Gold Membership</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                            <input type="checkbox" name="allowed_tiers[]" value="blue" class="tier-checkbox" disabled style="cursor: pointer;">
+                            <span class="membership-badge badge-blue" style="margin: 0;">Blue Membership</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                            <input type="checkbox" name="allowed_tiers[]" value="academic_beneficiary" class="tier-checkbox" disabled style="cursor: pointer;">
+                            <span class="membership-badge badge-academic" style="margin: 0;">Academic Beneficiary</span>
+                        </label>
                     </div>
                 </div>
                 
@@ -125,7 +144,21 @@
         </div>
     </div>
     
-    <script src="/assets/js/main.js"></script>
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content" style="max-width: 400px;">
+            <h2>Confirm Deletion</h2>
+            <p>Are you sure you want to delete this benefit? This action cannot be undone.</p>
+            <div style="display: flex; margin-top: 1.5rem; justify-content: space-between;">
+                <button onclick="closeModal('deleteModal')" class="btn btn-outline">Cancel</button>
+                <form id="deleteForm" method="GET" action="" style="margin: 0;">
+                    <button type="submit" class="btn btn-danger">Delete Benefit</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script src="<?php echo SITE_URL; ?>/../assets/js/main.js"></script>
     <script>
         function toggleTierCheckboxes(checkbox) {
             const tierCheckboxes = document.querySelectorAll('.tier-checkbox');
@@ -133,6 +166,12 @@
                 cb.disabled = checkbox.checked;
                 if (checkbox.checked) cb.checked = false;
             });
+        }
+
+        function confirmDelete(id) {
+            const deleteForm = document.getElementById('deleteForm');
+            deleteForm.action = `<?php echo SITE_URL; ?>/admin/delete-benefit/${id}`;
+            openModal('deleteModal');
         }
     </script>
 </body>

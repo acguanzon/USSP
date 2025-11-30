@@ -4,14 +4,34 @@
 // Toggle Password Visibility
 function togglePassword(inputId) {
     const input = document.getElementById(inputId);
-    const toggle = input.parentElement.querySelector('.password-toggle');
+    if (!input || !input.parentElement) return;
+
+    const toggle = input.parentElement.querySelector('.password-toggle-premium') ||
+        input.parentElement.querySelector('.password-toggle');
+    if (!toggle) return;
 
     if (input.type === 'password') {
         input.type = 'text';
-        toggle.textContent = '🙈'; // Hidden eye
+        // For emoji-based toggles
+        if (!toggle.querySelector('.input-icon-eye')) {
+            toggle.textContent = '🙈'; // Hidden eye
+        }
+        // For icon-based toggles
+        const iconSpan = toggle.querySelector('.input-icon-eye');
+        if (iconSpan) {
+            iconSpan.classList.add('eye-closed');
+        }
     } else {
         input.type = 'password';
-        toggle.textContent = '👁️'; // Open eye
+        // For emoji-based toggles
+        if (!toggle.querySelector('.input-icon-eye')) {
+            toggle.textContent = '👁️'; // Open eye
+        }
+        // For icon-based toggles
+        const iconSpan = toggle.querySelector('.input-icon-eye');
+        if (iconSpan) {
+            iconSpan.classList.remove('eye-closed');
+        }
     }
 }
 

@@ -4,12 +4,14 @@ require_once __DIR__ . '/../models/User.php';
 require_once __DIR__ . '/../models/Event.php';
 require_once __DIR__ . '/../models/Announcement.php';
 require_once __DIR__ . '/../models/Benefit.php';
+require_once __DIR__ . '/../models/Carousel.php';
 
 class AdminController {
     private $eventModel;
     private $announcementModel;
     private $benefitModel;
     private $userModel;
+    private $carouselModel;
     
     public function __construct() {
         // Check if user is admin
@@ -22,6 +24,7 @@ class AdminController {
         $this->announcementModel = new Announcement();
         $this->benefitModel = new Benefit();
         $this->userModel = new User();
+        $this->carouselModel = new Carousel();
     }
     
     /**
@@ -119,6 +122,14 @@ class AdminController {
      */
     public function eventAttendance($id) {
         $event = $this->eventModel->getById($id);
+        
+        // Check if event exists
+        if (!$event) {
+            $_SESSION['error'] = 'Event not found';
+            header('Location: ' . SITE_URL . '/admin/events');
+            exit;
+        }
+        
         $attendance = $this->eventModel->getAttendance($id);
         require_once __DIR__ . '/../views/admin/event-attendance.php';
     }
@@ -334,10 +345,11 @@ class AdminController {
     }
     
     /**
-     * Add Student View
+     * Add Student View - Redirect to students page with modal
      */
     public function addStudent() {
-        require_once __DIR__ . '/../views/admin/add-student.php';
+        header('Location: ' . SITE_URL . '/admin/students');
+        exit;
     }
 
     /**
@@ -436,8 +448,17 @@ class AdminController {
      * Accept Applicant
      */
     public function acceptApplicant($eventId, $userId) {
-        $this->eventModel->updateApplicantStatus($eventId, $userId, 'accepted');
-        $_SESSION['success'] = 'Applicant accepted successfully';
+        error_log("acceptApplicant called with eventId: $eventId, userId: $userId");
+        
+        try {
+            $this->eventModel->updateApplicantStatus($eventId, $userId, 'accepted');
+            $_SESSION['success'] = 'Applicant accepted successfully';
+            error_log("Applicant accepted, redirecting...");
+        } catch (Exception $e) {
+            error_log("Error accepting applicant: " . $e->getMessage());
+            $_SESSION['error'] = 'Failed to accept applicant';
+        }
+        
         header('Location: ' . SITE_URL . '/admin/event-attendance/' . $eventId);
         exit;
     }
@@ -446,9 +467,122 @@ class AdminController {
      * Reject Applicant
      */
     public function rejectApplicant($eventId, $userId) {
-        $this->eventModel->updateApplicantStatus($eventId, $userId, 'rejected');
-        $_SESSION['success'] = 'Applicant rejected successfully';
+        error_log("rejectApplicant called with eventId: $eventId, userId: $userId");
+        
+        try {
+            $this->eventModel->updateApplicantStatus($eventId, $userId, 'rejected');
+            $_SESSION['success'] = 'Applicant rejected successfully';
+            error_log("Applicant rejected, redirecting...");
+        } catch (Exception $e) {
+            error_log("Error rejecting applicant: " . $e->getMessage());
+            $_SESSION['error'] = 'Failed to reject applicant';
+        }
+        
         header('Location: ' . SITE_URL . '/admin/event-attendance/' . $eventId);
+        exit;
+    }
+
+    /**
+     * Manage Carousel Slides
+     */
+    public function carousel() {
+        $slides = $this->carouselModel->getAllSlides();
+        require_once __DIR__ . '/../views/admin/carousel.php';
+    }
+    
+    /**
+     * Upload New Carousel Slide
+     */
+    public function uploadCarouselSlide() {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $title = $_POST['title'] ?? '';
+            $displayOrder = isset($_POST['display_order']) ? (int)$_POST['display_order'] : $this->carouselModel->getNextOrder();
+            
+            // Validate title
+            if (empty($title)) {
+                $_SESSION['error'] = 'Slide title is required';
+                header('Location: ' . SITE_URL . '/admin/carousel');
+                exit;
+            }
+            
+            // Handle file upload
+            if (!isset($_FILES['image']) || $_FILES['image']['error'] !== UPLOAD_ERR_OK) {
+                $_SESSION['error'] = 'Please select a valid image file';
+                header('Location: ' . SITE_URL . '/admin/carousel');
+                exit;
+            }
+            
+            $file = $_FILES['image'];
+            $allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+            $maxSize = 5 * 1024 * 1024; // 5MB
+            
+            // Validate file type
+            if (!in_array($file['type'], $allowedTypes)) {
+                $_SESSION['error'] = 'Invalid file type. Only JPG, PNG, and GIF are allowed';
+                header('Location: ' . SITE_URL . '/admin/carousel');
+                exit;
+            }
+            
+            // Validate file size
+            if ($file['size'] > $maxSize) {
+                $_SESSION['error'] = 'File size exceeds 5MB limit';
+                header('Location: ' . SITE_URL . '/admin/carousel');
+                exit;
+            }
+            
+            // Create upload directory if it doesn't exist
+            $uploadDir = __DIR__ . '/../../public/uploads/carousel';
+            if (!file_exists($uploadDir)) {
+                mkdir($uploadDir, 0777, true);
+            }
+            
+            // Generate unique filename
+            $extension = pathinfo($file['name'], PATHINFO_EXTENSION);
+            $filename = 'carousel_' . time() . '_' . uniqid() . '.' . $extension;
+            $uploadPath = $uploadDir . '/' . $filename;
+            $dbPath = '/uploads/carousel/' . $filename;
+            
+            // Move uploaded file
+            if (move_uploaded_file($file['tmp_name'], $uploadPath)) {
+                // Save to database
+                $this->carouselModel->addSlide([
+                    'title' => $title,
+                    'image_path' => $dbPath,
+                    'display_order' => $displayOrder
+                ]);
+                $_SESSION['success'] = 'Carousel slide uploaded successfully';
+            } else {
+                $_SESSION['error'] = 'Failed to upload file';
+            }
+            
+            header('Location: ' . SITE_URL . '/admin/carousel');
+            exit;
+        }
+    }
+    
+    /**
+     * Delete Carousel Slide
+     */
+    public function deleteCarouselSlide($id) {
+        $slide = $this->carouselModel->getSlideById($id);
+        
+        if (!$slide) {
+            $_SESSION['error'] = 'Slide not found';
+            header('Location: ' . SITE_URL . '/admin/carousel');
+            exit;
+        }
+        
+        // Delete physical file
+        $filePath = __DIR__ . '/../../public' . $slide['image_path'];
+        if (file_exists($filePath)) {
+            unlink($filePath);
+        }
+        
+        // Delete from database
+        $this->carouselModel->deleteSlide($id);
+        
+        $_SESSION['success'] = 'Carousel slide deleted successfully';
+        header('Location: ' . SITE_URL . '/admin/carousel');
         exit;
     }
 
