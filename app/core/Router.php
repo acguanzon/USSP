@@ -24,37 +24,69 @@ class Router {
         $requestMethod = $_SERVER['REQUEST_METHOD'];
         $requestUri = $_SERVER['REQUEST_URI'];
         
-        // Parse the URI
+        // Parse the URI to get the path
         $path = parse_url($requestUri, PHP_URL_PATH);
         
-        // Get the script directory (base path)
-        $scriptName = $_SERVER['SCRIPT_NAME'];
-        $scriptDir = dirname($scriptName);
-        $scriptDir = str_replace('\\', '/', $scriptDir);
+        // Detect the base directory from the actual file location
+        // __FILE__ is /path/to/USSP/app/core/Router.php
+        // We need to go up to the public directory
+        $publicDir = dirname(dirname(__DIR__)) . '/public';
+        $publicDir = str_replace('\\', '/', $publicDir);
         
-        // Only strip script directory if it's not root
-        if ($scriptDir !== '/') {
-            $scriptDir = rtrim($scriptDir, '/');
-            
-            // Remove script directory from path
-            if (strpos($path, $scriptDir) === 0) {
-                $path = substr($path, strlen($scriptDir));
-            }
+        // Get the document root
+        $docRoot = $_SERVER['DOCUMENT_ROOT'];
+        $docRoot = str_replace('\\', '/', $docRoot);
+        $docRoot = rtrim($docRoot, '/');
+        
+        // Calculate the base path (the URL path to the public directory)
+        $basePath = str_replace($docRoot, '', $publicDir);
+        $basePath = str_replace('\\', '/', $basePath);
+        
+        // Strip the base path from the request path
+        if ($basePath !== '/' && strpos($path, $basePath) === 0) {
+            $path = substr($path, strlen($basePath));
         }
         
-        // Remove /index.php if present at start
-        if (strpos($path, '/index.php') === 0) {
-            $path = substr($path, 10);
+        // Fallback: If we're still seeing /USSP/public in the path, strip it
+        // This handles cases where DOCUMENT_ROOT is already set to the public directory
+        if (strpos($path, '/USSP/public') === 0) {
+            $path = substr($path, strlen('/USSP/public'));
         }
         
-        // Remove trailing slash
-        $path = rtrim($path, '/');
-        if ($path === '') {
-            $path = '/';
+        // Fallback 2: If we're seeing /USSP without /public, strip just /USSP
+        // This handles routes like /USSP/login that are redirected by root .htaccess
+        if (strpos($path, '/USSP/') === 0) {
+            $path = substr($path, strlen('/USSP'));
+        }
+        
+        // Fallback 3: Strip /index.php if it appears at the start
+        // This handles URLs like /index.php/login
+        if (strpos($path, '/index.php/') === 0) {
+            $path = substr($path, strlen('/index.php'));
+        }
+        
+        // Ensure path starts with /
+        if (empty($path) || $path[0] !== '/') {
+            $path = '/' . $path;
+        }
+        
+        // Remove trailing slash (but keep single /)
+        if ($path !== '/') {
+            $path = rtrim($path, '/');
         }
         
         // Debug output (remove this in production)
-        // echo "<!-- DEBUG: Requested path: $path, Method: $requestMethod -->";
+        $rawPath = parse_url($requestUri, PHP_URL_PATH);
+        $debugInfo = [
+            'REQUEST_URI' => $requestUri,
+            'RAW_PATH' => $rawPath,
+            'DOCUMENT_ROOT' => $docRoot,
+            'PUBLIC_DIR' => $publicDir,
+            'BASE_PATH' => $basePath,
+            'FINAL_PATH' => $path,
+            'METHOD' => $requestMethod
+        ];
+        echo "<!-- DEBUG: " . json_encode($debugInfo, JSON_PRETTY_PRINT) . " -->\n";
         
         foreach ($this->routes as $route) {
             $pattern = $this->convertToRegex($route['path']);

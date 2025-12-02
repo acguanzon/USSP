@@ -1,7 +1,18 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
+    RewriteBase /USSP/
     
-    # Redirect to public folder if not already there
-    RewriteRule ^$ public/ [L]
-    RewriteRule (.*) public/$1 [L]
+    # If the request is for the public directory or a file in it, allow it
+    RewriteCond %{REQUEST_URI} ^/USSP/public/
+    RewriteRule ^ - [L]
+    
+    # If the request is for an actual file or directory in public, serve it
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    
+    # Redirect everything else to public/index.php
+    RewriteRule ^(.*)$ public/index.php [QSA,L]
 </IfModule>
+
+# Set DirectoryIndex
+DirectoryIndex public/index.php

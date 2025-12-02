@@ -97,6 +97,21 @@
             font-weight: 600;
             color: #6366f1;
         }
+        
+        /* Fix select dropdown colors */
+        select.form-control {
+            background-color: rgba(30, 30, 50, 0.8);
+            color: #fff;
+            cursor: pointer;
+        }
+        select.form-control option {
+            background-color: #1e1e32;
+            color: #fff;
+            padding: 0.5rem;
+        }
+        select.form-control option:hover {
+            background-color: #2d2d4a;
+        }
     </style>
 </head>
 <body>

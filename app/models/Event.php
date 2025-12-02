@@ -86,7 +86,19 @@ class Event {
     }
     
     /**
-     * Record attendance via QR scan
+     * Apply to event (creates pending application)
+     */
+    public function applyToEvent($eventId, $userId) {
+        $sql = "INSERT INTO event_attendance (event_id, user_id, attended_at, status) 
+                VALUES (?, ?, NOW(), 'pending')
+                ON DUPLICATE KEY UPDATE attended_at = NOW()";
+        
+        $this->db->query($sql, [$eventId, $userId]);
+        return true;
+    }
+    
+    /**
+     * Record attendance via QR scan (auto-accepts)
      */
     public function recordAttendance($eventId, $userId) {
         $sql = "INSERT INTO event_attendance (event_id, user_id, attended_at, status) 

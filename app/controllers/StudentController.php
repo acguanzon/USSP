@@ -111,10 +111,10 @@ class StudentController {
             exit;
         }
         
-        // Record the application (attendance)
-        $this->eventModel->recordAttendance($id, $userId);
+        // Record the application as pending
+        $this->eventModel->applyToEvent($id, $userId);
         
-        $_SESSION['success'] = 'Successfully applied for: ' . $event['title'];
+        $_SESSION['success'] = 'Successfully applied for: ' . $event['title'] . '. Your application is pending approval.';
         header('Location: ' . SITE_URL . '/student/dashboard');
         exit;
     }
